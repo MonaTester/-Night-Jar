@@ -128,61 +128,61 @@ const OPERATIONS = {
     title: 'Blue Team / Security Operations',
     code: 'BT-07',
     objectives: [
-      'Triage the synthetic sign-in alert',
-      'Correlate context with exercise intelligence',
-      'Contain the affected test session',
-      'Preserve the event timeline',
-      'Harden the seeded weakness',
-      'Validate recovery and close the incident',
+      'Triage alerts and inspect authentication logs',
+      'Correlate indicators with exercise intelligence',
+      'Block the source and contain the test identity and endpoint',
+      'Preserve case evidence',
+      'Harden the web fixtures and retest',
+      'Restore a clean snapshot and close the incident',
     ],
     actions: [
       {
-        title: 'Triage the sign-in alert',
+        title: 'Triage alerts and inspect authentication logs',
         target: 'identity',
-        description: 'Review the synthetic sign-in event, check context, and classify it using the exercise playbook.',
-        log: 'Alert triaged: the unusual sign-in is linked to the authorized exercise window. Severity set to contained simulation.',
+        description: 'Open the SOC Console, review the sign-in alert, and filter the synthetic authentication events.',
+        log: 'Synthetic sign-in alert reviewed and authentication events searched in the SOC Console.',
         source: 'SOC',
         type: 'warning',
       },
       {
         title: 'Correlate exercise intelligence',
         target: 'sensor',
-        description: 'Compare the event with the supplied exercise brief and mock telemetry. Confirm what is known before acting.',
+        description: 'Review at least two fictional clues on the OSINT Board, then correlate them with the alert.',
         log: 'Exercise intelligence correlated with the mock SIEM timeline. Indicator belongs to the pre-authorized simulation.',
         source: 'INTEL',
       },
       {
-        title: 'Contain the test session',
+        title: 'Block and contain the affected test assets',
         target: 'identity',
-        description: 'Apply the playbook’s simulated containment to the fictional test session and notify the response lead.',
-        log: 'Synthetic test session contained in the simulation. No real accounts were disabled.',
+        description: 'Use the SOC Console to block the reserved source indicator, deactivate the synthetic account, and isolate WS-17.',
+        log: 'Mock firewall, identity, and endpoint controls contained the fictional incident.',
         source: 'IR',
         type: 'alert',
       },
       {
-        title: 'Preserve the evidence timeline',
+        title: 'Preserve the incident evidence',
         target: 'sensor',
-        description: 'Secure the relevant mock events and document a clear timeline before changing the environment.',
+        description: 'Seal the synthetic logs and action timeline in the exercise case.',
         log: 'Exercise event timeline preserved and action notes recorded for the incident lead.',
         source: 'FORENSICS',
       },
       {
-        title: 'Harden the exposed path',
+        title: 'Harden the web application fixtures',
         target: 'gateway',
-        description: 'Apply the scenario’s patch and least-privilege control through the mock change process.',
-        log: 'Seeded training weakness remediated in the mock change window; access reduced to least privilege.',
+        description: 'Apply both defensive controls in the Web Range, then retest the same inputs.',
+        log: 'Output encoding and parameterized query controls applied and verified in the mock application.',
         source: 'HARDENING',
       },
       {
-        title: 'Validate recovery & close',
+        title: 'Restore service and close the incident',
         target: 'archive',
-        description: 'Verify the synthetic service is healthy, confirm the exercise indicator is contained, then close with a debrief.',
-        log: 'Recovery checks passed in the fictional range. Incident closed with evidence and remediation notes.',
+        description: 'Restore the last-known-good fictional snapshot after containment and evidence preservation, then close the case.',
+        log: 'Clean snapshot restored and synthetic recovery checks passed. Exercise incident closed.',
         source: 'IR',
       },
     ],
     debriefTitle: 'Incident contained.',
-    debriefText: 'You triaged an alert, correlated mock intelligence, contained the exercise session, preserved evidence, and hardened the seeded weakness. The range is ready for the debrief.',
+    debriefText: 'You reviewed suspicious logs, correlated exercise intelligence, blocked a reserved test indicator, disabled the synthetic account, isolated its endpoint, sealed evidence, patched the web fixtures, and restored a clean snapshot.',
   },
 }
 
@@ -195,12 +195,63 @@ const EDGES = [
 ]
 
 const INITIAL_BLUE_LOGS = [
-  { time: '09:14:03', source: 'IDENTITY', text: 'Unusual sign-in recorded for synthetic exercise account.', type: 'warning' },
-  { time: '09:14:06', source: 'SENTINEL', text: 'New-device event correlated to the Northstar training range.', type: 'alert' },
+  { time: '09:14:03', source: 'IDENTITY', text: 'Unusual sign-in for exercise-user from reserved test indicator 198.51.100.27.', type: 'warning' },
+  { time: '09:14:06', source: 'SENTINEL', text: 'New-device event correlated to the Northstar training range; review authentication logs.', type: 'alert' },
   { time: '09:14:12', source: 'RANGE', text: 'Authorized joint exercise N-07 is active.', type: 'normal' },
   { time: '09:14:16', source: 'WEB RANGE', text: 'Inert input-handling fixture flagged for analyst review.', type: 'warning' },
   { time: '09:14:19', source: 'DATA RANGE', text: 'Synthetic search fixture returned unexpected sample rows.', type: 'warning' },
 ]
+
+const SOC_ALERTS = [
+  {
+    id: 'auth',
+    severity: 'HIGH',
+    source: 'IDENTITY',
+    title: 'Unusual sign-in · exercise-user',
+    detail: 'A new device signed in from 198.51.100.27, a documentation-only test address reserved for this lab.',
+    category: 'auth',
+  },
+  {
+    id: 'web',
+    severity: 'MEDIUM',
+    source: 'ARCHIVE APP',
+    title: 'Input boundary anomalies',
+    detail: 'The fictional archive recorded output and query-boundary alerts. No code or query was executed.',
+    category: 'web',
+  },
+  {
+    id: 'endpoint',
+    severity: 'HIGH',
+    source: 'ENDPOINT',
+    title: 'WS-17 behavior review',
+    detail: 'The training endpoint produced a pre-scripted exercise marker. Isolate only the mock asset.',
+    category: 'endpoint',
+  },
+]
+
+const SOC_LOGS = [
+  { time: '09:14:03.102', area: 'AUTH', severity: 'HIGH', text: 'user=exercise-user event=sign_in result=success src=198.51.100.27' },
+  { time: '09:14:03.418', area: 'AUTH', severity: 'HIGH', text: 'user=exercise-user event=new_device action=review_required device=training-laptop' },
+  { time: '09:14:05.771', area: 'AUTH', severity: 'MED', text: 'user=exercise-user event=session_refresh source=exercise-console' },
+  { time: '09:14:16.220', area: 'WEB', severity: 'MED', text: 'app=archive event=input_boundary_review fixture=output result=flagged' },
+  { time: '09:14:19.084', area: 'WEB', severity: 'MED', text: 'app=archive event=input_boundary_review fixture=query result=flagged' },
+  { time: '09:14:25.604', area: 'ENDPOINT', severity: 'HIGH', text: 'asset=WS-17 event=exercise_marker status=simulated' },
+  { time: '09:14:31.009', area: 'BACKUP', severity: 'INFO', text: 'snapshot=NS-0900 status=verified_last_known_good' },
+]
+
+function getBlueStage(sandbox) {
+  const checks = [
+    (state) => state.logsReviewed && state.reviewedAlerts.includes('auth'),
+    (state) => state.intelCorrelated,
+    (state) => state.sourceIpBlocked && state.userDeactivated && state.endpointIsolated,
+    (state) => state.evidencePreserved,
+    (state) => state.xssMitigated && state.sqlMitigated,
+    (state) => state.backupRestored && state.incidentClosed,
+  ]
+  let stage = 0
+  while (stage < checks.length && checks[stage](sandbox)) stage += 1
+  return stage
+}
 
 function createGame(team) {
   return {
@@ -226,6 +277,12 @@ function createGame(team) {
       artifactQuarantined: false,
       endpointIsolated: false,
       evidencePreserved: false,
+      logsReviewed: false,
+      reviewedAlerts: [],
+      sourceIpBlocked: false,
+      userDeactivated: false,
+      backupRestored: false,
+      incidentClosed: false,
       intelCorrelated: false,
       tabletopReviewed: false,
       terminalHistory: [],
@@ -259,7 +316,7 @@ function App() {
 
   function startGame() {
     if (chosenTeam) {
-      setActiveTab('web')
+      setActiveTab(chosenTeam === 'blue' ? 'incident' : 'web')
       setGame(createGame(chosenTeam))
     }
   }
@@ -289,12 +346,16 @@ function App() {
     setGame((current) => {
       if (!current) return current
       const turns = current.turns + 1
+      const sandbox = { ...current.sandbox, ...sandboxChanges }
+      const stage = current.team === 'blue' ? getBlueStage(sandbox) : current.stage
       return {
         ...current,
         turns,
+        stage,
+        progressByTeam: { ...current.progressByTeam, [current.team]: stage },
         score: current.score + 25,
         reward: 25,
-        sandbox: { ...current.sandbox, ...sandboxChanges },
+        sandbox,
         logs: [...current.logs, { time: clockFor(turns), source, text, type }],
       }
     })
@@ -479,7 +540,7 @@ function App() {
       <nav className="range-tabs" aria-label="Training simulation areas">
         {tabs.map((tab) => (
           <button key={tab.id} type="button" className={activeTab === tab.id ? 'active' : ''} aria-pressed={activeTab === tab.id} onClick={() => setActiveTab(tab.id)}>
-            <span>{tab.icon}</span>{tab.label}
+            <span>{tab.icon}</span>{tab.id === 'incident' && game.team === 'blue' ? 'SOC CONSOLE' : tab.label}
             {tab.id === 'incident' && game.logs.length > INITIAL_BLUE_LOGS.length && <i>{game.logs.length - INITIAL_BLUE_LOGS.length}</i>}
           </button>
         ))}
@@ -571,6 +632,23 @@ function App() {
               <p>{operation.debriefText}</p>
               <button className="primary" type="button" onClick={startGame}>Run this exercise again</button>
             </div>
+          ) : game.team === 'blue' ? (
+            <>
+              <div className="action-head">
+                <div><h2>Hands-on response path</h2><p>Complete the response in the SOC Console and connected labs. Progress updates from your actions.</p></div>
+                <span>STEP {String(game.stage + 1).padStart(2, '0')} / {String(operation.actions.length).padStart(2, '0')}</span>
+              </div>
+              <div className="action-card">
+                <div className="action-icon" aria-hidden="true">B{game.stage + 1}</div>
+                <div className="action-copy">
+                  <strong>{action.title}</strong>
+                  <p>{action.description}</p>
+                  <small>TARGET · {action.target ? NODES.find((node) => node.id === action.target).label : 'CASE WORKFLOW'}</small>
+                </div>
+                <button className="action-button" type="button" onClick={() => setActiveTab(game.stage === 1 ? 'intel' : game.stage === 4 ? 'web' : 'incident')}>{game.stage === 1 ? 'Open OSINT Board' : game.stage === 4 ? 'Open Web Range' : 'Open SOC Console'}&nbsp; →</button>
+              </div>
+              <div className="action-foot"><span>LIVE EXERCISE PROGRESS</span><small>Mission steps complete as you triage, contain, harden, and recover in the sandbox.</small></div>
+            </>
           ) : (
             <>
               <div className="action-head">
@@ -865,13 +943,29 @@ function LabWorkspace({ tab, game, onAction, onTerminalCommand }) {
   const [shell, setShell] = useState('kali')
   const [command, setCommand] = useState('')
   const [webQuery, setWebQuery] = useState(game.sandbox.webSearch?.query || 'archive')
+  const [selectedAlertId, setSelectedAlertId] = useState('auth')
+  const [logQuery, setLogQuery] = useState('')
+  const [logArea, setLogArea] = useState('ALL')
   const sandbox = game.sandbox
+  const selectedAlert = SOC_ALERTS.find((alert) => alert.id === selectedAlertId) || SOC_ALERTS[0]
+  const visibleSocLogs = SOC_LOGS.filter((entry) => (
+    (logArea === 'ALL' || entry.area === logArea)
+    && (!logQuery || `${entry.area} ${entry.severity} ${entry.text}`.toLowerCase().includes(logQuery.trim().toLowerCase()))
+  ))
+  const recoveryReady = sandbox.sourceIpBlocked
+    && sandbox.userDeactivated
+    && sandbox.endpointIsolated
+    && sandbox.evidencePreserved
+    && sandbox.xssMitigated
+    && sandbox.sqlMitigated
   const titles = {
     web: ['Live exercise sandbox', 'Use the fictional application and its local tools. Your inputs affect only this simulation.'],
     intel: ['Synthetic OSINT Board', 'Connect fictional clues without querying real people or services.'],
     terminal: ['Mock Case Console', 'Use terminal-style commands to investigate a fictional case filesystem and its synthetic logs.'],
     inbox: ['Inbox & Artifact Triage', 'Practice spotting a simulated lure and classifying inert file metadata.'],
-    incident: ['Incident Response Room', 'Respond to shared exercise events using mock containment controls.'],
+    incident: game.team === 'blue'
+      ? ['SOC Incident Command', 'Investigate the alert queue, search synthetic logs, contain the exercise assets, then recover from a clean snapshot.']
+      : ['Incident Response Room', 'Review the shared exercise timeline and observe the simulated response.'],
   }
   const [title, subtitle] = titles[tab]
 
@@ -1063,10 +1157,110 @@ function LabWorkspace({ tab, game, onAction, onTerminalCommand }) {
         </div>
       )}
 
-      {tab === 'incident' && (
+      {tab === 'incident' && (game.team === 'blue' ? (
+        <div className="soc-layout">
+          <div className="soc-main">
+            <section className="panel soc-alert-panel">
+              <div className="section-head"><span className="panel-title">Live exercise alert queue</span><span className="feed-count">{SOC_ALERTS.length - (sandbox.reviewedAlerts || []).length} OPEN</span></div>
+              <div className="soc-alert-list">
+                {SOC_ALERTS.map((alert) => (
+                  <button className={`soc-alert ${selectedAlertId === alert.id ? 'selected' : ''}`} type="button" key={alert.id} aria-pressed={selectedAlertId === alert.id} onClick={() => setSelectedAlertId(alert.id)}>
+                    <span className={`soc-severity ${alert.severity.toLowerCase()}`}>{alert.severity}</span>
+                    <span className="soc-alert-copy"><strong>{alert.title}</strong><small>{alert.source} · {alert.category.toUpperCase()}</small></span>
+                    <span className="soc-alert-state">{(sandbox.reviewedAlerts || []).includes(alert.id) ? 'REVIEWED' : 'NEW'}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="soc-alert-detail">
+                <div><span className={`soc-severity ${selectedAlert.severity.toLowerCase()}`}>{selectedAlert.severity}</span><span className="panel-code">{selectedAlert.source} / CASE N-07</span></div>
+                <strong>{selectedAlert.title}</strong>
+                <p>{selectedAlert.detail}</p>
+                <button className="lab-button blue-button" type="button" disabled={(sandbox.reviewedAlerts || []).includes(selectedAlert.id)} onClick={() => onAction('SOC TRIAGE', `Reviewed ${selectedAlert.title} and opened its related synthetic log trail.`, 'warning', { reviewedAlerts: [...(sandbox.reviewedAlerts || []), selectedAlert.id], logsReviewed: sandbox.logsReviewed || selectedAlert.id === 'auth' })}>{(sandbox.reviewedAlerts || []).includes(selectedAlert.id) ? 'ALERT REVIEWED ✓' : 'Review selected alert & open logs'}</button>
+              </div>
+            </section>
+
+            <section className="panel soc-log-panel">
+              <div className="section-head"><span className="panel-title">Log Explorer</span><span className="panel-code">SYNTHETIC SIEM · READ ONLY</span></div>
+              <label className="soc-search-label" htmlFor="soc-log-search">Search authentication, web, endpoint, and backup events</label>
+              <input id="soc-log-search" className="soc-search" type="search" value={logQuery} onChange={(event) => setLogQuery(event.target.value)} placeholder="Try exercise-user, new_device, or WS-17" />
+              <div className="soc-log-filters" aria-label="Filter exercise logs">
+                {['ALL', 'AUTH', 'WEB', 'ENDPOINT', 'BACKUP'].map((area) => <button type="button" key={area} className={logArea === area ? 'active' : ''} aria-pressed={logArea === area} onClick={() => setLogArea(area)}>{area}</button>)}
+              </div>
+              <div className="soc-log-results" aria-live="polite">
+                {visibleSocLogs.length ? visibleSocLogs.map((entry) => (
+                  <div className="soc-log-row" key={`${entry.time}-${entry.area}`}>
+                    <time>{entry.time}</time><span className={`soc-severity ${entry.severity.toLowerCase()}`}>{entry.severity}</span><span className="soc-log-area">{entry.area}</span><code>{entry.text}</code>
+                  </div>
+                )) : <p className="soc-empty">No synthetic events match this filter.</p>}
+              </div>
+              <div className="soc-evidence-row">
+                <span>{sandbox.evidencePreserved ? 'CASE EVIDENCE SEALED' : 'Search and review the log trail before sealing case evidence.'}</span>
+                <button className="lab-button secondary" type="button" disabled={!sandbox.logsReviewed || sandbox.evidencePreserved} onClick={() => onAction('FORENSICS', 'Synthetic SOC events and the exercise action timeline were sealed in case N-07.', 'normal', { evidencePreserved: true })}>{sandbox.evidencePreserved ? 'EVIDENCE SEALED ✓' : 'Preserve case evidence'}</button>
+              </div>
+            </section>
+
+            <section className="panel soc-containment-panel">
+              <div className="section-head"><span className="panel-title">Containment controls</span><span className="panel-code">SIMULATED POLICY CHANGES</span></div>
+              <div className="soc-control-grid">
+                <article className={`soc-control-card ${sandbox.sourceIpBlocked ? 'complete' : ''}`}>
+                  <div className="soc-control-icon">FW</div>
+                  <div><span className="panel-code">MOCK FIREWALL · INDICATOR</span><strong>198.51.100.27</strong><small>Reserved TEST-NET-2 address · fictional source</small></div>
+                  <span className="soc-control-status">{sandbox.sourceIpBlocked ? 'BLOCKED' : 'OBSERVED'}</span>
+                  <button className="lab-button blue-button" type="button" disabled={!sandbox.logsReviewed || sandbox.sourceIpBlocked} onClick={() => onAction('MOCK FIREWALL', 'Reserved test indicator 198.51.100.27 added to the exercise-only deny rule. No network firewall was changed.', 'alert', { sourceIpBlocked: true })}>{sandbox.sourceIpBlocked ? 'Deny rule active ✓' : 'Block source in mock firewall'}</button>
+                </article>
+                <article className={`soc-control-card ${sandbox.userDeactivated ? 'complete' : ''}`}>
+                  <div className="soc-control-icon">ID</div>
+                  <div><span className="panel-code">MOCK IDENTITY · TEST ACCOUNT</span><strong>exercise-user</strong><small>Synthetic account · no real credentials</small></div>
+                  <span className="soc-control-status">{sandbox.userDeactivated ? 'DISABLED' : 'ACTIVE'}</span>
+                  <button className="lab-button blue-button" type="button" disabled={!sandbox.logsReviewed || sandbox.userDeactivated} onClick={() => onAction('IDENTITY CONTAINMENT', 'Synthetic account exercise-user deactivated in the local scenario. No real account was changed.', 'alert', { userDeactivated: true })}>{sandbox.userDeactivated ? 'Account disabled ✓' : 'Deactivate exercise account'}</button>
+                </article>
+                <article className={`soc-control-card ${sandbox.endpointIsolated ? 'complete' : ''}`}>
+                  <div className="soc-control-icon">EDR</div>
+                  <div><span className="panel-code">MOCK ENDPOINT · WORKSTATION</span><strong>WS-17</strong><small>Fictional workstation · exercise marker only</small></div>
+                  <span className="soc-control-status">{sandbox.endpointIsolated ? 'ISOLATED' : 'CONNECTED'}</span>
+                  <button className="lab-button blue-button" type="button" disabled={!sandbox.logsReviewed || sandbox.endpointIsolated} onClick={() => onAction('IR CONTAINMENT', 'Mock endpoint WS-17 isolated under the playbook. No real device or remote session was touched.', 'alert', { endpointIsolated: true })}>{sandbox.endpointIsolated ? 'Endpoint isolated ✓' : 'Isolate mock endpoint'}</button>
+                </article>
+              </div>
+            </section>
+          </div>
+
+          <aside className="soc-side">
+            <section className="panel soc-status-panel">
+              <div className="section-head"><span className="panel-title">Incident status</span><span className="panel-code">CASE N-07</span></div>
+              <div className={`incident-banner ${sandbox.incidentClosed ? 'incident-closed' : ''}`}><span className="incident-pulse" /><div><strong>{sandbox.incidentClosed ? 'INCIDENT CLOSED' : sandbox.backupRestored ? 'RECOVERY VERIFIED' : 'ACTIVE RESPONSE'}</strong><small>Northstar Archive · joint exercise</small></div></div>
+              <div className="soc-status-grid">
+                <Metric label="SOURCE" value={sandbox.sourceIpBlocked ? 'BLOCKED' : 'MONITORING'} />
+                <Metric label="IDENTITY" value={sandbox.userDeactivated ? 'DISABLED' : 'ACTIVE MOCK'} />
+                <Metric label="ENDPOINT" value={sandbox.endpointIsolated ? 'ISOLATED' : 'CONNECTED'} />
+                <Metric label="EVIDENCE" value={sandbox.evidencePreserved ? 'SEALED' : 'PENDING'} />
+              </div>
+              <div className="soc-scope"><span>AUTHORIZED SCOPE</span><strong>Local fictional range only</strong><small>All listed addresses, identities, endpoints, and events are training fixtures.</small></div>
+            </section>
+
+            <section className="panel soc-recovery-panel">
+              <div className="section-head"><span className="panel-title">Backup & recovery</span><span className="panel-code">MOCK VAULT</span></div>
+              <div className="snapshot-card">
+                <span className="snapshot-icon">↺</span>
+                <div><strong>NS-0900 · Last known good</strong><small>09:00 snapshot · integrity verified · synthetic service image</small></div>
+                <span className={`snapshot-state ${sandbox.backupRestored ? 'ready' : ''}`}>{sandbox.backupRestored ? 'RESTORED' : 'AVAILABLE'}</span>
+              </div>
+              <button className="lab-button blue-button" type="button" disabled={!recoveryReady || sandbox.backupRestored} onClick={() => onAction('BACKUP RECOVERY', 'Clean snapshot NS-0900 restored in the fictional range; integrity and service-health checks passed.', 'normal', { backupRestored: true })}>{sandbox.backupRestored ? 'Recovery verified ✓' : 'Restore clean snapshot'}</button>
+              <p className="recovery-gate">{recoveryReady ? 'Containment and evidence checks passed. Recovery is authorized in this exercise.' : 'Before recovery: block the source, disable the test account, isolate WS-17, preserve evidence, and apply both Web Range fixes.'}</p>
+              <button className="lab-button secondary" type="button" disabled={!sandbox.backupRestored || sandbox.incidentClosed} onClick={() => onAction('CASE CLOSURE', 'Recovery verified and case N-07 closed with the synthetic evidence record.', 'normal', { incidentClosed: true })}>{sandbox.incidentClosed ? 'CASE CLOSED ✓' : 'Close recovered incident'}</button>
+            </section>
+
+            <section className="panel incident-timeline">
+              <div className="section-head"><span className="panel-title">Shared event timeline</span><span className="feed-count">{game.logs.length} EVENTS</span></div>
+              <ol className="feed-list incident-feed">
+                {[...game.logs].reverse().map((item, index) => <li className={`feed-entry ${item.type || 'normal'}`} key={`${item.time}-${item.source}-${index}`}><time>{item.time}</time><span className="feed-source">{item.source}</span>{item.text}</li>)}
+              </ol>
+            </section>
+          </aside>
+        </div>
+      ) : (
         <div className="incident-grid">
           <section className="panel incident-summary">
-            <div className="section-head"><span className="panel-title">Response status</span><span className="panel-code">{game.team === 'blue' ? 'BLUE CONSOLE' : 'READ-ONLY VIEW'}</span></div>
+            <div className="section-head"><span className="panel-title">Response status</span><span className="panel-code">READ-ONLY VIEW</span></div>
             <div className="incident-banner"><span className="incident-pulse" /><div><strong>{sandbox.endpointIsolated ? 'SIMULATED ENDPOINT ISOLATED' : 'JOINT EXERCISE IN PROGRESS'}</strong><small>All affected assets are fictional range fixtures.</small></div></div>
             <div className="response-status-grid">
               <Metric label="TEST SESSION" value={sandbox.endpointIsolated ? 'CONTAINED' : 'ACTIVE MOCK'} />
@@ -1074,10 +1268,8 @@ function LabWorkspace({ tab, game, onAction, onTerminalCommand }) {
               <Metric label="ARTIFACT" value={sandbox.artifactQuarantined ? 'QUARANTINED' : 'INERT FIXTURE'} />
             </div>
             <div className="response-controls">
-              <h3>Playbook controls</h3>
-              <button className="lab-button blue-button" type="button" disabled={game.team !== 'blue' || sandbox.endpointIsolated} onClick={() => onAction('IR CONTAINMENT', 'Mock endpoint WS-17 isolated under the exercise playbook. No device or remote session was touched.', 'alert', { endpointIsolated: true })}>{game.team === 'blue' ? 'Isolate synthetic endpoint' : 'Switch to Blue to contain'}</button>
-              <button className="lab-button secondary" type="button" disabled={game.team !== 'blue' || sandbox.evidencePreserved} onClick={() => onAction('FORENSICS', 'Synthetic event timeline preserved in the training case before any further changes.', 'normal', { evidencePreserved: true })}>{sandbox.evidencePreserved ? 'Evidence timeline sealed ✓' : 'Preserve exercise timeline'}</button>
-              <p>These controls only update the fictional incident state. There is no remote access, command execution, or connection to a device.</p>
+              <h3>Defender response</h3>
+              <p>Switch to Blue Team to investigate alerts, contain the fictional assets, preserve evidence, and validate recovery.</p>
             </div>
           </section>
           <section className="panel incident-timeline">
@@ -1087,7 +1279,7 @@ function LabWorkspace({ tab, game, onAction, onTerminalCommand }) {
             </ol>
           </section>
         </div>
-      )}
+      ))}
     </main>
   )
 }
