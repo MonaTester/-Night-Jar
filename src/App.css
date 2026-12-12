@@ -4,11 +4,12 @@
   --panel: #101922;
   --line: #253743;
   --text: #e4eef0;
-  --muted: #8297a2;
+  --muted: #91a5af;
   --green: #83f0bd;
   --cyan: #70d9ee;
   --red: #ff887f;
   --amber: #f0c77b;
+  --sans: "Segoe UI", system-ui, sans-serif;
   --mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
 }
 
@@ -877,4 +878,47 @@ body:before {
   .clue-card { grid-template-columns: 27px minmax(0,1fr); }
   .clue-card .lab-button { grid-column: 2; justify-self: start; }
   .intel-bottom { align-items: flex-start; flex-direction: column; }
+}
+
+.team-card p { font-size: 12px; line-height: 1.5; }
+.team-meta { font-size: 9px; line-height: 1.55; }
+.range-tabs button { font-size: 9px; }
+.panel-title { font-size: 12px; }
+.panel-code { font-size: 9px; }
+.objective { font-size: 11px; line-height: 1.5; }
+.feed-entry { font-size: 10px; line-height: 1.5; }
+.feed-entry time, .feed-source { font-size: 9px; }
+.action-head h2 { font-size: 15px; }
+.action-head p { font-size: 10px; line-height: 1.5; }
+.action-copy strong { font-size: 12px; }
+.action-copy p { font-size: 10px; line-height: 1.55; }
+.action-copy small, .action-head > span, .action-foot > span { font-size: 9px; }
+.action-foot { font-size: 10px; }
+.debrief p { font-size: 11px; line-height: 1.55; }
+.lab-header h2 { font-size: 21px; }
+.lab-header p { font-size: 11px; line-height: 1.5; }
+.local-stamp { font-size: 9px; }
+.lab-card-head h3 { font-size: 11px; }
+.lab-card-head p, .finding-note { font-size: 9px; line-height: 1.5; }
+.lab-button { font-size: 9px; }
+.xp-toast { max-width: min(340px, calc(100vw - 24px)); }
+.xp-toast p { display: -webkit-box; margin: 3px 0 0; overflow: hidden; color: #b6c6cb; font: 10px/1.45 var(--sans); -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.soc-alert-copy strong { font-size: 10px; }
+.soc-alert-detail p, .soc-search-label, .soc-evidence-row { font-size: 9px; line-height: 1.5; }
+.soc-log-row code, .soc-log-row time, .soc-log-area { font-size: 8px; }
+.scan-console-readout p, .scan-hint, .scan-safety-note p, .scan-glossary dd, .scan-analyst-tip p { font-size: 9px; line-height: 1.5; }
+.scan-scope-copy p { font-size: 9px; line-height: 1.55; }
+.game-footer { font-size: 9px; }
+
+@media (max-width: 780px) {
+  .range-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 6px; overflow: visible; }
+  .range-tabs button { min-width: 0; flex: initial; justify-content: flex-start; }
+}
+
+@media (max-width: 560px) {
+  .range-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .range-tabs button { min-height: 40px; padding: 8px; font-size: 8px; }
+  .range-tabs button > span { display: grid; min-width: 17px; height: 17px; place-items: center; border-radius: 4px; background: #13212a; color: #91a5af; font-size: 7px; }
+  .xp-toast { top: 10px; right: 10px; }
+  .team-meta { font-size: 8px; }
 }

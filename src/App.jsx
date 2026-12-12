@@ -319,6 +319,7 @@ function createGame(team) {
     score: 0,
     turns: 0,
     reward: 0,
+    feedback: null,
     selected: team === 'red' ? 'gateway' : 'identity',
     mapped: false,
     marked: [],
@@ -337,6 +338,7 @@ function createGame(team) {
       evidencePreserved: false,
       logsReviewed: false,
       reviewedAlerts: [],
+      redMarkerTriggered: false,
       redScopeReviewed: false,
       redHostDiscoveryComplete: false,
       redScannedHosts: [],
@@ -399,6 +401,7 @@ function App() {
         selected: team === 'red' ? 'gateway' : 'identity',
         turns,
         reward: 0,
+        feedback: null,
         blueBriefed: current.blueBriefed || team === 'blue',
         logs,
       }
@@ -426,6 +429,7 @@ function App() {
         progressByTeam: { ...current.progressByTeam, [current.team]: stage },
         score: current.score + 25,
         reward: 25,
+        feedback: { source, text },
         sandbox,
         mapped: current.mapped || (current.team === 'red' && sandbox.redHostDiscoveryComplete),
         marked: [...new Set([...current.marked, ...scanMarked])],
@@ -445,6 +449,7 @@ function App() {
         turns,
         score: current.score + reward,
         reward,
+        feedback: { source: 'MOCK TERMINAL', text: output },
         sandbox: {
           ...current.sandbox,
           terminalHistory: [...current.sandbox.terminalHistory, { command, output }],
@@ -507,7 +512,12 @@ function App() {
         progressByTeam: { ...current.progressByTeam, [current.team]: nextStage },
         score: current.score + 100,
         reward: 100,
+        feedback: { source: currentAction.source, text: currentAction.log },
         turns: current.turns + 1,
+        sandbox: {
+          ...current.sandbox,
+          ...(current.team === 'red' && current.stage === 5 ? { redMarkerTriggered: true } : {}),
+        },
         mapped: current.team === 'red' && current.stage === 1 ? true : current.mapped,
         marked: [...marked],
         logs,
@@ -607,7 +617,8 @@ function App() {
       <h1 className="operation-title">{operation.title}<span>IN PROGRESS</span></h1>
       {game.reward > 0 && (
         <div className="xp-toast" key={game.turns} role="status">
-          <span>SIMULATION ACTION RECORDED</span><strong>+{game.reward} XP</strong>
+          <span>{game.feedback ? `${game.feedback.source} · FIELD FEEDBACK` : 'SIMULATION ACTION RECORDED'}</span><strong>+{game.reward} XP</strong>
+          {game.feedback && <p>{game.feedback.text}</p>}
         </div>
       )}
 
@@ -628,7 +639,7 @@ function App() {
               const done = index < game.stage
               const current = index === game.stage
               return (
-                <li className={`objective ${done ? 'done' : ''} ${current ? 'current' : ''}`} key={objective}>
+                <li className={`objective ${done ? 'done' : ''} ${current ? 'current' : ''}`} key={objective} aria-current={current ? 'step' : undefined}>
                   <span className="objective-mark">{done ? '✓' : current ? '›' : String(index + 1).padStart(2, '0')}</span>
                   <span>{objective}</span>
                 </li>
@@ -1042,8 +1053,25 @@ function LabWorkspace({ tab, game, onAction, onTerminalCommand }) {
   const selectedScanTarget = SCAN_TARGETS.find((host) => host.id === selectedScanHost) || SCAN_TARGETS[0]
   const scannedHosts = sandbox.redScannedHosts || []
   const allServicesInventoried = SCAN_TARGETS.every((host) => scannedHosts.includes(host.id))
-  const selectedAlert = SOC_ALERTS.find((alert) => alert.id === selectedAlertId) || SOC_ALERTS[0]
-  const visibleSocLogs = SOC_LOGS.filter((entry) => (
+  const redSignalLogs = game.logs
+    .filter((entry) => entry.source === 'RECON REPORT' || (entry.source === 'SENTINEL' && entry.text.startsWith('Mock detection rule')))
+    .map((entry) => ({
+      ...entry,
+      area: 'RANGE',
+      severity: entry.source === 'SENTINEL' ? 'HIGH' : 'INFO',
+    }))
+  const visibleSocAlerts = sandbox.redMarkerTriggered
+    ? [...SOC_ALERTS, {
+        id: 'red-marker',
+        severity: 'INFO',
+        source: 'SENTINEL',
+        title: 'Authorized exercise marker observed',
+        detail: 'The range rule saw the pre-agreed Red Team marker. Review the synthetic event, confirm detection, and keep the response inside the exercise scope.',
+        category: 'range',
+      }]
+    : SOC_ALERTS
+  const selectedAlert = visibleSocAlerts.find((alert) => alert.id === selectedAlertId) || visibleSocAlerts[0]
+  const visibleSocLogs = [...SOC_LOGS, ...redSignalLogs].filter((entry) => (
     (logArea === 'ALL' || entry.area === logArea)
     && (!logQuery || `${entry.area} ${entry.severity} ${entry.text}`.toLowerCase().includes(logQuery.trim().toLowerCase()))
   ))
@@ -1060,7 +1088,7 @@ function LabWorkspace({ tab, game, onAction, onTerminalCommand }) {
     terminal: ['Mock Case Console', 'Use terminal-style commands to investigate a fictional case filesystem and its synthetic logs.'],
     inbox: ['Inbox & Artifact Triage', 'Practice spotting a simulated lure and classifying inert file metadata.'],
     incident: game.team === 'blue'
-      ? ['SOC Incident Command', 'Investigate the alert queue, search synthetic logs, contain the exercise assets, then recover from a clean snapshot.']
+      ? ['SOC Incident Command', sandbox.redMarkerTriggered ? 'Sentinel detected a pre-agreed Red Team marker. Review the new range alert, inspect the synthetic evidence, and follow the response playbook.' : 'Investigate the alert queue, search synthetic logs, contain the exercise assets, then recover from a clean snapshot.']
       : ['Incident Response Room', 'Review the shared exercise timeline and observe the simulated response.'],
   }
   const [title, subtitle] = titles[tab]
@@ -1369,9 +1397,9 @@ function LabWorkspace({ tab, game, onAction, onTerminalCommand }) {
         <div className="soc-layout">
           <div className="soc-main">
             <section className="panel soc-alert-panel">
-              <div className="section-head"><span className="panel-title">Live exercise alert queue</span><span className="feed-count">{SOC_ALERTS.length - (sandbox.reviewedAlerts || []).length} OPEN</span></div>
+              <div className="section-head"><span className="panel-title">Live exercise alert queue</span><span className="feed-count">{visibleSocAlerts.length - (sandbox.reviewedAlerts || []).length} OPEN</span></div>
               <div className="soc-alert-list">
-                {SOC_ALERTS.map((alert) => (
+                {visibleSocAlerts.map((alert) => (
                   <button className={`soc-alert ${selectedAlertId === alert.id ? 'selected' : ''}`} type="button" key={alert.id} aria-pressed={selectedAlertId === alert.id} onClick={() => setSelectedAlertId(alert.id)}>
                     <span className={`soc-severity ${alert.severity.toLowerCase()}`}>{alert.severity}</span>
                     <span className="soc-alert-copy"><strong>{alert.title}</strong><small>{alert.source} · {alert.category.toUpperCase()}</small></span>
@@ -1389,10 +1417,10 @@ function LabWorkspace({ tab, game, onAction, onTerminalCommand }) {
 
             <section className="panel soc-log-panel">
               <div className="section-head"><span className="panel-title">Log Explorer</span><span className="panel-code">SYNTHETIC SIEM · READ ONLY</span></div>
-              <label className="soc-search-label" htmlFor="soc-log-search">Search authentication, web, endpoint, and backup events</label>
+              <label className="soc-search-label" htmlFor="soc-log-search">Search authentication, web, endpoint, backup, and range events</label>
               <input id="soc-log-search" className="soc-search" type="search" value={logQuery} onChange={(event) => setLogQuery(event.target.value)} placeholder="Try exercise-user, new_device, or WS-17" />
               <div className="soc-log-filters" aria-label="Filter exercise logs">
-                {['ALL', 'AUTH', 'WEB', 'ENDPOINT', 'BACKUP'].map((area) => <button type="button" key={area} className={logArea === area ? 'active' : ''} aria-pressed={logArea === area} onClick={() => setLogArea(area)}>{area}</button>)}
+                {['ALL', 'AUTH', 'WEB', 'ENDPOINT', 'BACKUP', ...(redSignalLogs.length ? ['RANGE'] : [])].map((area) => <button type="button" key={area} className={logArea === area ? 'active' : ''} aria-pressed={logArea === area} onClick={() => setLogArea(area)}>{area}</button>)}
               </div>
               <div className="soc-log-results" aria-live="polite">
                 {visibleSocLogs.length ? visibleSocLogs.map((entry) => (
