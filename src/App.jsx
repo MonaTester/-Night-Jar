@@ -51,7 +51,7 @@ const OPERATIONS = {
     code: 'RT-07',
     objectives: [
       'Confirm written scope and stop conditions',
-      'Map the synthetic range',
+      'Map in-scope hosts and document simulated services',
       'Validate the seeded finding at the edge gateway',
       'Review a consented social-engineering tabletop',
       'Trace the approved mock access path',
@@ -70,8 +70,8 @@ const OPERATIONS = {
       {
         title: 'Map the rehearsal environment',
         target: null,
-        description: 'Reveal the fictional network layout and choose the named assets in your approved test path.',
-        log: 'Synthetic topology mapped. Five fictional nodes revealed; no network discovery was performed.',
+        description: 'Confirm the exercise scope, discover only the fictional hosts, inventory their simulated services, and submit a concise report.',
+        log: 'Synthetic topology and service inventory documented. No network discovery was performed.',
         source: 'RANGE',
       },
       {
@@ -239,6 +239,64 @@ const SOC_LOGS = [
   { time: '09:14:31.009', area: 'BACKUP', severity: 'INFO', text: 'snapshot=NS-0900 status=verified_last_known_good' },
 ]
 
+const SCAN_TARGETS = [
+  {
+    id: 'gateway',
+    nodeId: 'gateway',
+    address: '192.0.2.10',
+    hostname: 'edge.northstar.training.invalid',
+    role: 'Web gateway',
+    services: [
+      { port: '443/tcp', state: 'open', service: 'https', note: 'Fictional archive portal' },
+      { port: '80/tcp', state: 'closed', service: 'http', note: 'Host responded; no listener in this fixture' },
+    ],
+  },
+  {
+    id: 'identity',
+    nodeId: 'identity',
+    address: '192.0.2.11',
+    hostname: 'identity.northstar.training.invalid',
+    role: 'Identity hub',
+    services: [
+      { port: '443/tcp', state: 'open', service: 'https', note: 'Synthetic sign-in service' },
+      { port: '22/tcp', state: 'filtered', service: 'ssh', note: 'Mock range policy withheld a response' },
+    ],
+  },
+  {
+    id: 'archive',
+    nodeId: 'archive',
+    address: '192.0.2.12',
+    hostname: 'records.northstar.training.invalid',
+    role: 'Archive service',
+    services: [
+      { port: '8443/tcp', state: 'open', service: 'https-alt', note: 'Synthetic records interface' },
+      { port: '5432/tcp', state: 'closed', service: 'database', note: 'Host responded; no listener in this fixture' },
+    ],
+  },
+  {
+    id: 'telemetry',
+    nodeId: 'sensor',
+    address: '192.0.2.13',
+    hostname: 'telemetry.northstar.training.invalid',
+    role: 'Telemetry collector',
+    services: [
+      { port: '514/udp', state: 'open', service: 'syslog', note: 'Synthetic event receiver' },
+      { port: '161/udp', state: 'filtered', service: 'snmp', note: 'Mock range policy withheld a response' },
+    ],
+  },
+  {
+    id: 'research',
+    nodeId: 'research',
+    address: '192.0.2.14',
+    hostname: 'research.northstar.training.invalid',
+    role: 'Research workspace',
+    services: [
+      { port: '443/tcp', state: 'open', service: 'https', note: 'Synthetic workspace portal' },
+      { port: '8080/tcp', state: 'closed', service: 'http-alt', note: 'Host responded; no listener in this fixture' },
+    ],
+  },
+]
+
 function getBlueStage(sandbox) {
   const checks = [
     (state) => state.logsReviewed && state.reviewedAlerts.includes('auth'),
@@ -279,6 +337,10 @@ function createGame(team) {
       evidencePreserved: false,
       logsReviewed: false,
       reviewedAlerts: [],
+      redScopeReviewed: false,
+      redHostDiscoveryComplete: false,
+      redScannedHosts: [],
+      redScanReportSubmitted: false,
       sourceIpBlocked: false,
       userDeactivated: false,
       backupRestored: false,
@@ -316,12 +378,13 @@ function App() {
 
   function startGame() {
     if (chosenTeam) {
-      setActiveTab(chosenTeam === 'blue' ? 'incident' : 'web')
+      setActiveTab(chosenTeam === 'blue' ? 'incident' : 'scan')
       setGame(createGame(chosenTeam))
     }
   }
 
   function switchTeam(team) {
+    setActiveTab(team === 'blue' ? 'incident' : 'scan')
     setGame((current) => {
       if (!current || current.team === team) return current
       const needsBlueBrief = team === 'blue' && !current.blueBriefed
@@ -347,7 +410,15 @@ function App() {
       if (!current) return current
       const turns = current.turns + 1
       const sandbox = { ...current.sandbox, ...sandboxChanges }
-      const stage = current.team === 'blue' ? getBlueStage(sandbox) : current.stage
+      const redReconStage = sandbox.redScanReportSubmitted ? 2 : sandbox.redScopeReviewed ? 1 : 0
+      const stage = current.team === 'blue'
+        ? getBlueStage(sandbox)
+        : current.team === 'red'
+          ? Math.max(current.stage, redReconStage)
+          : current.stage
+      const scanMarked = (sandbox.redScannedHosts || [])
+        .map((hostId) => SCAN_TARGETS.find((host) => host.id === hostId)?.nodeId)
+        .filter(Boolean)
       return {
         ...current,
         turns,
@@ -356,6 +427,8 @@ function App() {
         score: current.score + 25,
         reward: 25,
         sandbox,
+        mapped: current.mapped || (current.team === 'red' && sandbox.redHostDiscoveryComplete),
+        marked: [...new Set([...current.marked, ...scanMarked])],
         logs: [...current.logs, { time: clockFor(turns), source, text, type }],
       }
     })
@@ -404,7 +477,7 @@ function App() {
   }
 
   function performAction() {
-    if (!game || !action || (action.target && game.selected !== action.target)) return
+    if (!game || !action || (game.team === 'red' && game.stage < 2) || (action.target && game.selected !== action.target)) return
     setGame((current) => {
       const currentAction = OPERATIONS[current.team].actions[current.stage]
       const nextStage = current.stage + 1
@@ -467,7 +540,7 @@ function App() {
                 selected={chosenTeam === 'red'}
                 onSelect={() => setChosenTeam('red')}
                 title="Red Team · Authorized tester"
-                description="Work directly in a fictional web range, inspect a seeded application weakness, and trace the exercise through a safe operator console."
+                description="Scope an isolated fictional range, inventory simulated services, inspect a seeded web finding, and document your authorized assessment."
                 skills="SKILLS · VULN ASSESSMENT · TTP EMULATION · THREAT INTEL · SCRIPTING LITERACY"
                 roles="ROLES · RED TEAM OPERATOR · ETHICAL HACKER · PEN TESTER · SOCIAL ENGINEERING SPECIALIST"
               />
@@ -509,12 +582,13 @@ function App() {
 
   const tabs = [
     { id: 'mission', label: 'MISSION BOARD', icon: '01' },
-    { id: 'web', label: 'WEB RANGE', icon: '02' },
-    { id: 'intel', label: 'OSINT BOARD', icon: '03' },
-    { id: 'terminal', label: 'TERMINAL SIM', icon: '04' },
-    { id: 'inbox', label: 'INBOX + FILES', icon: '05' },
-    { id: 'incident', label: 'INCIDENT ROOM', icon: '06' },
-  ]
+    { id: 'scan', label: 'RANGE SCANNER', icon: '02' },
+    { id: 'web', label: 'WEB RANGE', icon: '03' },
+    { id: 'intel', label: 'OSINT BOARD', icon: '04' },
+    { id: 'terminal', label: 'TERMINAL SIM', icon: '05' },
+    { id: 'inbox', label: 'INBOX + FILES', icon: '06' },
+    { id: 'incident', label: 'INCIDENT ROOM', icon: '07' },
+  ].filter((tab) => tab.id !== 'scan' || game.team === 'red')
 
   return (
     <div className={`app-shell simulator-shell team-${game.team}`}>
@@ -648,6 +722,23 @@ function App() {
                 <button className="action-button" type="button" onClick={() => setActiveTab(game.stage === 1 ? 'intel' : game.stage === 4 ? 'web' : 'incident')}>{game.stage === 1 ? 'Open OSINT Board' : game.stage === 4 ? 'Open Web Range' : 'Open SOC Console'}&nbsp; →</button>
               </div>
               <div className="action-foot"><span>LIVE EXERCISE PROGRESS</span><small>Mission steps complete as you triage, contain, harden, and recover in the sandbox.</small></div>
+            </>
+          ) : game.team === 'red' && game.stage < 2 ? (
+            <>
+              <div className="action-head">
+                <div><h2>Authorized reconnaissance</h2><p>Complete the first two objectives in the Range Scanner before moving to the seeded web finding.</p></div>
+                <span>STEP {String(game.stage + 1).padStart(2, '0')} / {String(operation.actions.length).padStart(2, '0')}</span>
+              </div>
+              <div className="action-card">
+                <div className="action-icon" aria-hidden="true">R{game.stage + 1}</div>
+                <div className="action-copy">
+                  <strong>{action.title}</strong>
+                  <p>{action.description}</p>
+                  <small>TARGET · FICTIONAL RANGE N-07</small>
+                </div>
+                <button className="action-button" type="button" onClick={() => setActiveTab('scan')}>Open Range Scanner&nbsp; →</button>
+              </div>
+              <div className="action-foot"><span>AUTHORIZED RANGE</span><small>Scope, discovery, and service results are pre-scripted fixtures. No packets or commands are sent.</small></div>
             </>
           ) : (
             <>
@@ -944,9 +1035,13 @@ function LabWorkspace({ tab, game, onAction, onTerminalCommand }) {
   const [command, setCommand] = useState('')
   const [webQuery, setWebQuery] = useState(game.sandbox.webSearch?.query || 'archive')
   const [selectedAlertId, setSelectedAlertId] = useState('auth')
+  const [selectedScanHost, setSelectedScanHost] = useState(SCAN_TARGETS[0].id)
   const [logQuery, setLogQuery] = useState('')
   const [logArea, setLogArea] = useState('ALL')
   const sandbox = game.sandbox
+  const selectedScanTarget = SCAN_TARGETS.find((host) => host.id === selectedScanHost) || SCAN_TARGETS[0]
+  const scannedHosts = sandbox.redScannedHosts || []
+  const allServicesInventoried = SCAN_TARGETS.every((host) => scannedHosts.includes(host.id))
   const selectedAlert = SOC_ALERTS.find((alert) => alert.id === selectedAlertId) || SOC_ALERTS[0]
   const visibleSocLogs = SOC_LOGS.filter((entry) => (
     (logArea === 'ALL' || entry.area === logArea)
@@ -960,6 +1055,7 @@ function LabWorkspace({ tab, game, onAction, onTerminalCommand }) {
     && sandbox.sqlMitigated
   const titles = {
     web: ['Live exercise sandbox', 'Use the fictional application and its local tools. Your inputs affect only this simulation.'],
+    scan: ['Range Recon Simulator', 'Practice scoped host discovery and service inventory against fictional assets with fixture-only results.'],
     intel: ['Synthetic OSINT Board', 'Connect fictional clues without querying real people or services.'],
     terminal: ['Mock Case Console', 'Use terminal-style commands to investigate a fictional case filesystem and its synthetic logs.'],
     inbox: ['Inbox & Artifact Triage', 'Practice spotting a simulated lure and classifying inert file metadata.'],
@@ -1015,6 +1111,118 @@ function LabWorkspace({ tab, game, onAction, onTerminalCommand }) {
         <div><div className="eyebrow">Nightjar training range · local only</div><h2>{title}</h2><p>{subtitle}</p></div>
         <span className="local-stamp"><i /> NO EXTERNAL CONNECTION</span>
       </header>
+
+      {tab === 'scan' && game.team === 'red' && (
+        <div className="scan-lab-grid">
+          <div className="scan-main">
+            <section className="panel scan-scope-panel">
+              <div className="section-head"><span className="panel-title">01 / Rules of engagement</span><span className="panel-code">{sandbox.redScopeReviewed ? 'SCOPE CONFIRMED · N-07' : 'SCOPE LOCKED · N-07'}</span></div>
+              <div className="scan-scope-card">
+                <div className="scan-scope-visual"><Radar /></div>
+                <div className="scan-scope-copy">
+                  <span className="scan-kicker">AUTHORIZED TRAINING RANGE</span>
+                  <h3>Northstar rehearsal network</h3>
+                  <p>Only the five pre-scripted hosts below are in scope. This range is a local data fixture; the displayed addresses are reserved for documentation and the hostnames use the reserved <code>.invalid</code> domain.</p>
+                  <div className="scan-scope-meta"><span><small>APPROVED RANGE</small><strong>192.0.2.0/28</strong></span><span><small>EXERCISE WINDOW</small><strong>09:14–10:00 SIM</strong></span><span><small>STOP CONDITION</small><strong>Any non-fixture target</strong></span></div>
+                </div>
+              </div>
+              <div className="scan-rule-note"><strong>Before you begin:</strong> use only the built-in profiles and fixture targets. No Nmap binary, shell command, socket, or network request is used by this lab.</div>
+              <button className="lab-button red-button" type="button" disabled={sandbox.redScopeReviewed} onClick={() => onAction('SCOPE CHECK', 'Rules of engagement reviewed. Scope is limited to the five fictional N-07 fixtures; stop conditions confirmed.', 'normal', { redScopeReviewed: true })}>{sandbox.redScopeReviewed ? 'SCOPE CONFIRMED ✓' : 'Confirm authorized scope'}</button>
+            </section>
+
+            <section className="panel scan-discovery-panel">
+              <div className="section-head"><span className="panel-title">02 / Host discovery</span><span className={`scan-phase ${sandbox.redHostDiscoveryComplete ? 'complete' : ''}`}>{sandbox.redHostDiscoveryComplete ? 'COMPLETE' : 'AWAITING SCOPE'}</span></div>
+              <div className={`scan-console ${sandbox.redHostDiscoveryComplete ? 'scan-complete' : ''}`}>
+                <div className="scan-console-top"><span><i /><i /><i /> SIMULATED DISCOVERY PROFILE</span><span>FIXTURE-ONLY</span></div>
+                <div className="scan-console-body">
+                  <div className={`scan-radar ${sandbox.redHostDiscoveryComplete ? 'swept' : ''}`} aria-hidden="true"><i /><b>N-07</b></div>
+                  <div className="scan-console-readout">
+                    <span className="scan-kicker">TARGET SET · 192.0.2.0/28</span>
+                    <strong>{sandbox.redHostDiscoveryComplete ? '5 in-scope hosts discovered' : 'Range ready for a simulated sweep'}</strong>
+                    <p>{sandbox.redHostDiscoveryComplete ? 'The fixture returned five hosts. Select each host to review its canned service inventory.' : 'The sweep will reveal only pre-authored host records; it does not probe this or any other network.'}</p>
+                    <button className="lab-button red-button" type="button" disabled={!sandbox.redScopeReviewed || sandbox.redHostDiscoveryComplete} onClick={() => onAction('HOST DISCOVERY', 'Simulated discovery returned five fictional hosts from the N-07 fixture. No packets were sent and no network was scanned.', 'normal', { redHostDiscoveryComplete: true })}>{sandbox.redHostDiscoveryComplete ? 'DISCOVERY COMPLETE ✓' : 'Run simulated host discovery'}</button>
+                  </div>
+                </div>
+              </div>
+              {!sandbox.redScopeReviewed && <p className="scan-hint">Confirm the written scope above to unlock the discovery profile.</p>}
+              {sandbox.redHostDiscoveryComplete && (
+                <div className="scan-host-list" aria-label="Discovered fictional hosts">
+                  {SCAN_TARGETS.map((host) => {
+                    const inventoried = scannedHosts.includes(host.id)
+                    return (
+                      <button className={`scan-host ${selectedScanHost === host.id ? 'selected' : ''} ${inventoried ? 'inventoried' : ''}`} type="button" key={host.id} aria-pressed={selectedScanHost === host.id} onClick={() => setSelectedScanHost(host.id)}>
+                        <span className="scan-host-led" />
+                        <span className="scan-host-copy"><strong>{host.address}</strong><small>{host.hostname} · {host.role}</small></span>
+                        <span className="scan-host-status">{inventoried ? 'INVENTORIED' : 'HOST UP'}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </section>
+
+            {sandbox.redHostDiscoveryComplete && (
+              <section className="panel scan-inventory-panel">
+                <div className="section-head"><span className="panel-title">03 / Service inventory</span><span className="feed-count">{scannedHosts.length} / {SCAN_TARGETS.length} HOSTS REVIEWED</span></div>
+                <div className="scan-selected-host">
+                  <div><span className="scan-kicker">SELECTED FIXTURE · {selectedScanTarget.role.toUpperCase()}</span><strong>{selectedScanTarget.hostname}</strong><small>{selectedScanTarget.address} · within approved N-07 scope</small></div>
+                  <button className="lab-button red-button" type="button" disabled={scannedHosts.includes(selectedScanTarget.id)} onClick={() => onAction('SERVICE INVENTORY', `Simulated service inventory completed for ${selectedScanTarget.address}. Results are canned training data; no port scan or network connection occurred.`, 'normal', { redScannedHosts: [...scannedHosts, selectedScanTarget.id] })}>{scannedHosts.includes(selectedScanTarget.id) ? 'INVENTORY COMPLETE ✓' : 'Inventory selected host'}</button>
+                </div>
+                {scannedHosts.includes(selectedScanTarget.id) ? (
+                  <div className="scan-results" aria-live="polite">
+                    <div className="scan-results-head"><span>PORT / PROTOCOL</span><span>STATE</span><span>FIXTURE SERVICE</span></div>
+                    {selectedScanTarget.services.map((service) => (
+                      <div className="scan-result-row" key={`${selectedScanTarget.id}-${service.port}`}>
+                        <code>{service.port}</code><span className={`port-state ${service.state}`}>{service.state.toUpperCase()}</span><span><strong>{service.service}</strong><small>{service.note}</small></span>
+                      </div>
+                    ))}
+                    <p className="scan-result-note"><strong>Interpret carefully:</strong> service inventory is not proof of a vulnerability. Validate findings only with the approved follow-up checks in this range.</p>
+                  </div>
+                ) : <p className="scan-hint">Select a discovered host, then request its simulated inventory to reveal the fixture results.</p>}
+              </section>
+            )}
+
+            {sandbox.redHostDiscoveryComplete && (
+              <section className="panel scan-report-panel">
+                <div className="section-head"><span className="panel-title">04 / Assessment notes</span><span className="panel-code">{sandbox.redScanReportSubmitted ? 'REPORT SEALED' : 'DRAFT'}</span></div>
+                <div className="scan-report-body">
+                  <div><span className="scan-report-icon">N-07</span><span><strong>{sandbox.redScanReportSubmitted ? 'Range inventory submitted' : 'Build the minimal-scope inventory'}</strong><small>{sandbox.redScanReportSubmitted ? 'Scope, host count, reviewed services, and interpretation notes recorded in the exercise timeline.' : 'Review each in-scope fixture host before submitting the inventory summary.'}</small></span></div>
+                  <span className="scan-report-count">{scannedHosts.length} / {SCAN_TARGETS.length}</span>
+                </div>
+                <button className="lab-button red-button" type="button" disabled={!allServicesInventoried || sandbox.redScanReportSubmitted} onClick={() => onAction('RECON REPORT', 'Minimal-scope inventory submitted with the five synthetic host records and service-state interpretation notes.', 'normal', { redScanReportSubmitted: true })}>{sandbox.redScanReportSubmitted ? 'INVENTORY REPORT SUBMITTED ✓' : 'Compile and submit inventory report'}</button>
+                {!allServicesInventoried && <p className="scan-hint">Inventory all five discovered fixtures to enable report submission.</p>}
+              </section>
+            )}
+          </div>
+
+          <aside className="scan-side">
+            <section className="panel scan-guide-panel">
+              <div className="section-head"><span className="panel-title">Recon workflow</span><span className="panel-code">4 STEPS</span></div>
+              <ol className="scan-step-list">
+                {[
+                  ['Scope', sandbox.redScopeReviewed],
+                  ['Discover', sandbox.redHostDiscoveryComplete],
+                  ['Inventory', allServicesInventoried],
+                  ['Report', sandbox.redScanReportSubmitted],
+                ].map(([label, done], index) => (
+                  <li className={done ? 'done' : ''} key={label}><span>{done ? '✓' : `0${index + 1}`}</span><strong>{label}</strong><small>{done ? 'RECORDED' : 'NEXT CHECKPOINT'}</small></li>
+                ))}
+              </ol>
+              <div className="scan-safety-note"><strong>Training mode</strong><p>All outputs are fixed fixture data. The screen does not invoke Nmap or attempt host discovery, service detection, or any other network activity.</p></div>
+            </section>
+
+            <section className="panel scan-guide-panel">
+              <div className="section-head"><span className="panel-title">Read the result states</span><span className="panel-code">FIELD NOTES</span></div>
+              <dl className="scan-glossary">
+                <div><dt className="port-state open">OPEN</dt><dd>A service responds in this fictional fixture. Record it; do not assume it is vulnerable.</dd></div>
+                <div><dt className="port-state closed">CLOSED</dt><dd>The host fixture responded, but no service is listening on that port.</dd></div>
+                <div><dt className="port-state filtered">FILTERED</dt><dd>The mock policy withheld a response. This does not prove a service is absent.</dd></div>
+              </dl>
+              <div className="scan-analyst-tip"><span>OPERATOR NOTE</span><p>Keep to the smallest authorized scope, record uncertainty, and stop if a result falls outside the exercise brief.</p></div>
+            </section>
+          </aside>
+        </div>
+      )}
 
       {tab === 'web' && (
         <div className="web-lab-grid">
