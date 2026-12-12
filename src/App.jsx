@@ -53,6 +53,8 @@ const OPERATIONS = {
       'Confirm written scope and stop conditions',
       'Map in-scope hosts and document simulated services',
       'Validate the seeded finding at the edge gateway',
+      'Assess the synthetic session-cookie policy',
+      'Run the paired STRIDE sandbox',
       'Review a consented social-engineering tabletop',
       'Trace the approved mock access path',
       'Trigger the harmless detection marker',
@@ -81,6 +83,21 @@ const OPERATIONS = {
         log: 'Seeded training finding confirmed at the mock gateway. Validation stayed inside the exercise boundary.',
         source: 'RANGE',
         type: 'warning',
+      },
+      {
+        title: 'Assess the synthetic session-cookie policy',
+        target: null,
+        description: 'Review the mock cookie attributes and run the inert exposure check. The fixture contains no real cookie value, browser session, or token.',
+        log: 'Mock session policy reviewed. Cookie exposure was represented as a synthetic finding; no cookie was read, copied, or sent.',
+        source: 'SESSION LAB',
+        type: 'warning',
+      },
+      {
+        title: 'Run the paired STRIDE sandbox',
+        target: null,
+        description: 'Trigger one scripted asset-state change, switch to Blue for investigation and containment, then repeat and report the paired exercise.',
+        log: 'Six scripted Red Team events and their Blue Team investigation and containment outcomes were submitted as a paired exercise report.',
+        source: 'STRIDE TABLETOP',
       },
       {
         title: 'Review the social-engineering tabletop',
@@ -121,7 +138,7 @@ const OPERATIONS = {
       },
     ],
     debriefTitle: 'Assessment delivered.',
-    debriefText: 'You completed an authorized assessment loop: scoped the work, validated a seeded issue, simulated a controlled path, and reported the result without touching real systems or data.',
+    debriefText: 'You completed an authorized assessment loop: scoped the work, inventoried the range, reviewed session policy, modeled STRIDE risks, validated a seeded issue, and reported the result without touching real systems or data.',
   },
   blue: {
     tag: 'BLUE TEAM · INCIDENT RESPONSE',
@@ -133,6 +150,8 @@ const OPERATIONS = {
       'Block the source and contain the test identity and endpoint',
       'Preserve case evidence',
       'Harden the web fixtures and retest',
+      'Harden and retest the mock session policy',
+      'Apply STRIDE-aligned defensive controls',
       'Restore a clean snapshot and close the incident',
     ],
     actions: [
@@ -174,6 +193,20 @@ const OPERATIONS = {
         source: 'HARDENING',
       },
       {
+        title: 'Harden the mock session policy',
+        target: 'identity',
+        description: 'Apply the recommended cookie flags and rotate the synthetic session in the Session Lab, then retest the policy.',
+        log: 'Mock session flags and synthetic session rotation verified. No real browser cookie or session was changed.',
+        source: 'SESSION DEFENSE',
+      },
+      {
+        title: 'Apply STRIDE-aligned controls',
+        target: 'sensor',
+        description: 'Investigate each active Red Team signal, review its mock evidence, and contain the corresponding asset effect.',
+        log: 'All six scripted STRIDE effects were investigated and contained in the shared fictional range.',
+        source: 'THREAT MODEL',
+      },
+      {
         title: 'Restore service and close the incident',
         target: 'archive',
         description: 'Restore the last-known-good fictional snapshot after containment and evidence preservation, then close the case.',
@@ -182,7 +215,7 @@ const OPERATIONS = {
       },
     ],
     debriefTitle: 'Incident contained.',
-    debriefText: 'You reviewed suspicious logs, correlated exercise intelligence, blocked a reserved test indicator, disabled the synthetic account, isolated its endpoint, sealed evidence, patched the web fixtures, and restored a clean snapshot.',
+    debriefText: 'You reviewed alerts, contained mock assets, sealed evidence, patched the web fixtures, hardened and retested the mock session policy, applied all six STRIDE-aligned controls, and restored a clean snapshot.',
   },
 }
 
@@ -297,6 +330,93 @@ const SCAN_TARGETS = [
   },
 ]
 
+const STRIDE_SCENARIOS = [
+  {
+    id: 'spoofing',
+    letter: 'S',
+    title: 'Spoofing',
+    asset: 'IDENTITY HUB',
+    activeStatus: 'UNVERIFIED',
+    containedStatus: 'REJECTED',
+    signal: 'An unverified identity is represented as trusted in the mock sign-in panel.',
+    evidence: 'The synthetic sign-in event is missing its device-attestation flag.',
+    effect: 'The dashboard marks a fictional, unverified principal as trusted.',
+    control: 'Strengthen identity verification',
+    guidance: 'Use strong authentication and verify session context.',
+    result: 'Mock identity rechecked; the unverified principal is rejected.',
+  },
+  {
+    id: 'tampering',
+    letter: 'T',
+    title: 'Tampering',
+    asset: 'ARCHIVE RECORD',
+    activeStatus: 'INTEGRITY ALERT',
+    containedStatus: 'HASH VERIFIED',
+    signal: 'A protected synthetic record receives an unexpected-change marker.',
+    evidence: 'Integrity monitor reports a checksum mismatch for demo-record-07.',
+    effect: 'A demo record is marked changed; its contents are never edited or shown.',
+    control: 'Protect data integrity',
+    guidance: 'Validate changes and keep trusted integrity records.',
+    result: 'The fixture is restored to its known-good integrity state.',
+  },
+  {
+    id: 'repudiation',
+    letter: 'R',
+    title: 'Repudiation',
+    asset: 'AUDIT TRAIL',
+    activeStatus: 'ACTOR UNKNOWN',
+    containedStatus: 'AUDIT SEALED',
+    signal: 'A critical mock action has no matching actor attribution.',
+    evidence: 'The synthetic audit event has actor=unknown; the related session is preserved.',
+    effect: 'A demo administrative action appears without a verified actor.',
+    control: 'Improve auditability',
+    guidance: 'Record attributable, timestamped events and protect the audit trail.',
+    result: 'Attribution is restored from the synthetic audit record.',
+  },
+  {
+    id: 'information-disclosure',
+    letter: 'I',
+    title: 'Information disclosure',
+    asset: 'SEARCH RESULT',
+    activeStatus: 'FIELD EXPOSED',
+    containedStatus: 'FIELD MASKED',
+    signal: 'A low-trust role appears to see a synthetic restricted field.',
+    evidence: 'The role audit shows a response field outside the analyst-demo profile.',
+    effect: 'One fictional metadata label appears outside the demo role boundary.',
+    control: 'Minimize data exposure',
+    guidance: 'Apply least-privilege access and return only necessary data.',
+    result: 'The extra demo metadata is masked for the low-trust role.',
+  },
+  {
+    id: 'denial-of-service',
+    letter: 'D',
+    title: 'Denial of service',
+    asset: 'ARCHIVE PORTAL',
+    activeStatus: 'HEALTH 42%',
+    containedStatus: 'HEALTH OK',
+    signal: 'The service health indicator degrades during a pre-scripted event.',
+    evidence: 'The local health monitor reports a simulated response-budget warning.',
+    effect: 'The demo portal health bar drops to 42%; no traffic or workload is generated.',
+    control: 'Protect service availability',
+    guidance: 'Use safe rate limits, resource budgets, and resilient recovery.',
+    result: 'Mock service health returns to nominal after the guard is enabled.',
+  },
+  {
+    id: 'elevation-of-privilege',
+    letter: 'E',
+    title: 'Elevation of privilege',
+    asset: 'ROLE BOUNDARY',
+    activeStatus: 'ROLE FLAGGED',
+    containedStatus: 'ACCESS BLOCKED',
+    signal: 'A basic role is associated with a privileged-action marker.',
+    evidence: 'Authorization trace shows a blocked privileged intent from analyst-demo.',
+    effect: 'The demo role is flagged for a privileged action; the action itself remains blocked.',
+    control: 'Enforce least privilege',
+    guidance: 'Restrict privileged actions and review authorization boundaries.',
+    result: 'Role permissions are revalidated and the mock privileged action stays blocked.',
+  },
+]
+
 function getBlueStage(sandbox) {
   const checks = [
     (state) => state.logsReviewed && state.reviewedAlerts.includes('auth'),
@@ -304,6 +424,8 @@ function getBlueStage(sandbox) {
     (state) => state.sourceIpBlocked && state.userDeactivated && state.endpointIsolated,
     (state) => state.evidencePreserved,
     (state) => state.xssMitigated && state.sqlMitigated,
+    (state) => state.cookiePolicyApplied && state.cookieRetested,
+    (state) => STRIDE_SCENARIOS.every((scenario) => state.strideSimulation?.[scenario.id]?.phase === 'contained'),
     (state) => state.backupRestored && state.incidentClosed,
   ]
   let stage = 0
@@ -339,6 +461,13 @@ function createGame(team) {
       logsReviewed: false,
       reviewedAlerts: [],
       redMarkerTriggered: false,
+      cookiePolicyChecked: false,
+      cookieRiskObserved: false,
+      cookiePolicyApplied: false,
+      cookieRetested: false,
+      mockSessionRotated: false,
+      redStrideReportSubmitted: false,
+      strideSimulation: {},
       redScopeReviewed: false,
       redHostDiscoveryComplete: false,
       redScannedHosts: [],
@@ -375,6 +504,9 @@ function App() {
   const operation = game ? OPERATIONS[game.team] : null
   const action = operation?.actions[game.stage]
   const complete = Boolean(operation && game.stage >= operation.actions.length)
+  const redLabReady = game?.team !== 'red'
+    || (game.stage !== 3 || game.sandbox.cookiePolicyChecked)
+      && (game.stage !== 4 || game.sandbox.redStrideReportSubmitted)
   const revealMap = game?.team === 'blue' || game?.mapped
   const progress = operation ? Math.round((game.stage / operation.objectives.length) * 100) : 0
 
@@ -482,7 +614,7 @@ function App() {
   }
 
   function performAction() {
-    if (!game || !action || (game.team === 'red' && game.stage < 2) || (action.target && game.selected !== action.target)) return
+    if (!game || !action || (game.team === 'red' && game.stage < 2) || !redLabReady || (action.target && game.selected !== action.target)) return
     setGame((current) => {
       const currentAction = OPERATIONS[current.team].actions[current.stage]
       const nextStage = current.stage + 1
@@ -490,14 +622,14 @@ function App() {
       const logs = [...current.logs]
 
       if (currentAction.target) marked.add(currentAction.target)
-      if (current.team === 'red' && current.stage === 4) marked.add('gateway')
+      if (current.team === 'red' && current.stage === 2) marked.add('gateway')
       logs.push({
         time: clockFor(current.turns + 1),
         source: currentAction.source,
         text: currentAction.log,
         type: currentAction.type || 'normal',
       })
-      if (current.team === 'red' && nextStage === 6) {
+      if (current.team === 'red' && nextStage === 8) {
         logs.push({
           time: clockFor(current.turns + 1),
           source: 'SENTINEL',
@@ -516,7 +648,7 @@ function App() {
         turns: current.turns + 1,
         sandbox: {
           ...current.sandbox,
-          ...(current.team === 'red' && current.stage === 5 ? { redMarkerTriggered: true } : {}),
+          ...(current.team === 'red' && current.stage === 7 ? { redMarkerTriggered: true } : {}),
         },
         mapped: current.team === 'red' && current.stage === 1 ? true : current.mapped,
         marked: [...marked],
@@ -581,7 +713,7 @@ function App() {
   const metricValues = game.team === 'red'
     ? [
         ['RANGE', complete ? 'SECURED' : 'ISOLATED'],
-        ['PROOF FLAG', game.stage >= 7 ? 'VERIFIED' : 'SEALED'],
+        ['PROOF FLAG', game.stage >= 9 ? 'VERIFIED' : 'SEALED'],
         ['OBJECTIVES', `${game.stage}/${operation.objectives.length}`],
       ]
     : [
@@ -594,10 +726,12 @@ function App() {
     { id: 'mission', label: 'MISSION BOARD', icon: '01' },
     { id: 'scan', label: 'RANGE SCANNER', icon: '02' },
     { id: 'web', label: 'WEB RANGE', icon: '03' },
-    { id: 'intel', label: 'OSINT BOARD', icon: '04' },
-    { id: 'terminal', label: 'TERMINAL SIM', icon: '05' },
-    { id: 'inbox', label: 'INBOX + FILES', icon: '06' },
-    { id: 'incident', label: 'INCIDENT ROOM', icon: '07' },
+    { id: 'session', label: 'SESSION LAB', icon: '04' },
+    { id: 'threats', label: 'STRIDE SANDBOX', icon: '05' },
+    { id: 'intel', label: 'OSINT BOARD', icon: '06' },
+    { id: 'terminal', label: 'TERMINAL SIM', icon: '07' },
+    { id: 'inbox', label: 'INBOX + FILES', icon: '08' },
+    { id: 'incident', label: 'INCIDENT ROOM', icon: '09' },
   ].filter((tab) => tab.id !== 'scan' || game.team === 'red')
 
   return (
@@ -730,7 +864,7 @@ function App() {
                   <p>{action.description}</p>
                   <small>TARGET · {action.target ? NODES.find((node) => node.id === action.target).label : 'CASE WORKFLOW'}</small>
                 </div>
-                <button className="action-button" type="button" onClick={() => setActiveTab(game.stage === 1 ? 'intel' : game.stage === 4 ? 'web' : 'incident')}>{game.stage === 1 ? 'Open OSINT Board' : game.stage === 4 ? 'Open Web Range' : 'Open SOC Console'}&nbsp; →</button>
+                <button className="action-button" type="button" onClick={() => setActiveTab(game.stage === 1 ? 'intel' : game.stage === 4 ? 'web' : game.stage === 5 ? 'session' : game.stage === 6 ? 'threats' : 'incident')}>{game.stage === 1 ? 'Open OSINT Board' : game.stage === 4 ? 'Open Web Range' : game.stage === 5 ? 'Open Session Lab' : game.stage === 6 ? 'Open STRIDE Sandbox' : 'Open SOC Console'}&nbsp; →</button>
               </div>
               <div className="action-foot"><span>LIVE EXERCISE PROGRESS</span><small>Mission steps complete as you triage, contain, harden, and recover in the sandbox.</small></div>
             </>
@@ -757,18 +891,19 @@ function App() {
                 <div><h2>{game.team === 'red' ? 'Operator action' : 'Analyst action'}</h2><p>{game.team === 'red' ? 'Perform only the approved, pre-scripted range operation.' : 'Use the incident playbook to investigate and protect the range.'}</p></div>
                 <span>STEP {String(game.stage + 1).padStart(2, '0')} / {String(operation.actions.length).padStart(2, '0')}</span>
               </div>
-              <div className="action-card">
+              <div className={`action-card ${game.team === 'red' && (game.stage === 3 || game.stage === 4) ? 'action-card-lab' : ''}`}>
                 <div className="action-icon" aria-hidden="true">{game.team === 'red' ? 'R' : 'B'}{game.stage + 1}</div>
                 <div className="action-copy">
                   <strong>{action.title}</strong>
                   <p>{action.description}</p>
                   <small>TARGET · {action.target ? NODES.find((node) => node.id === action.target).label : 'NO NODE REQUIRED'}</small>
                 </div>
-                <button className="action-button" type="button" disabled={Boolean(action.target && game.selected !== action.target)} onClick={performAction}>Run simulation&nbsp; →</button>
+                {game.team === 'red' && (game.stage === 3 || game.stage === 4) && <button className="action-button" type="button" onClick={() => setActiveTab(game.stage === 3 ? 'session' : 'threats')}>{game.stage === 3 ? 'Open Session Lab' : 'Open STRIDE Sandbox'}&nbsp; →</button>}
+                <button className="action-button" type="button" disabled={!redLabReady || Boolean(action.target && game.selected !== action.target)} onClick={performAction}>{game.team === 'red' && !redLabReady ? 'Complete lab first' : 'Run simulation'}&nbsp; →</button>
               </div>
               <div className="action-foot">
                 <span>{game.team === 'red' ? 'AUTHORIZED RANGE' : 'DEFENSE CONSOLE READY'}</span>
-                <small>{action.target && game.selected !== action.target ? `Select ${NODES.find((node) => node.id === action.target).label} on the map to enable this action.` : 'This advances only the fictional exercise state.'}</small>
+                <small>{game.team === 'red' && !redLabReady ? game.stage === 3 ? 'Run the synthetic policy check in the Session Lab first.' : 'Review all six scenarios and submit the tabletop report first.' : action.target && game.selected !== action.target ? `Select ${NODES.find((node) => node.id === action.target).label} on the map to enable this action.` : 'This advances only the fictional exercise state.'}</small>
               </div>
             </>
           )}
@@ -779,6 +914,7 @@ function App() {
           game={game}
           onAction={recordLabAction}
           onTerminalCommand={recordTerminalCommand}
+          onNavigate={setActiveTab}
         />
       )}
       <footer className="game-footer">SCRIPTED TRAINING RANGE · ALL HOSTS AND EVENTS ARE FICTIONAL · NO LIVE NETWORK ACCESS</footer>
@@ -1041,7 +1177,7 @@ function runSafeTerminalCommand(input, history) {
   return 'BLOCKED: command is not available in the virtual case console. Type help for supported, read-only commands.'
 }
 
-function LabWorkspace({ tab, game, onAction, onTerminalCommand }) {
+function LabWorkspace({ tab, game, onAction, onTerminalCommand, onNavigate }) {
   const [shell, setShell] = useState('kali')
   const [command, setCommand] = useState('')
   const [webQuery, setWebQuery] = useState(game.sandbox.webSearch?.query || 'archive')
@@ -1052,24 +1188,48 @@ function LabWorkspace({ tab, game, onAction, onTerminalCommand }) {
   const sandbox = game.sandbox
   const selectedScanTarget = SCAN_TARGETS.find((host) => host.id === selectedScanHost) || SCAN_TARGETS[0]
   const scannedHosts = sandbox.redScannedHosts || []
+  const strideSimulation = sandbox.strideSimulation || {}
+  const activeStrideScenario = STRIDE_SCENARIOS.find((scenario) => strideSimulation[scenario.id]?.phase === 'active')
+  const completedStrideCount = STRIDE_SCENARIOS.filter((scenario) => strideSimulation[scenario.id]?.phase === 'contained').length
+  const allStrideScenariosContained = completedStrideCount === STRIDE_SCENARIOS.length
   const allServicesInventoried = SCAN_TARGETS.every((host) => scannedHosts.includes(host.id))
   const redSignalLogs = game.logs
-    .filter((entry) => entry.source === 'RECON REPORT' || (entry.source === 'SENTINEL' && entry.text.startsWith('Mock detection rule')))
+    .filter((entry) => ['RECON REPORT', 'SESSION LAB', 'STRIDE TABLETOP', 'STRIDE SIM', 'STRIDE INVESTIGATION', 'STRIDE RESPONSE', 'SESSION DEFENSE', 'THREAT MODEL'].includes(entry.source) || (entry.source === 'SENTINEL' && entry.text.startsWith('Mock detection rule')))
     .map((entry) => ({
       ...entry,
       area: 'RANGE',
-      severity: entry.source === 'SENTINEL' ? 'HIGH' : 'INFO',
+      severity: entry.type === 'alert' ? 'HIGH' : entry.type === 'warning' ? 'MEDIUM' : 'INFO',
     }))
-  const visibleSocAlerts = sandbox.redMarkerTriggered
-    ? [...SOC_ALERTS, {
+  const activeStrideAlerts = STRIDE_SCENARIOS
+    .filter((scenario) => sandbox.strideSimulation?.[scenario.id]?.phase === 'active')
+    .map((scenario) => ({
+      id: `stride-${scenario.id}`,
+      severity: 'MEDIUM',
+      source: 'THREAT MODEL',
+      title: `${scenario.title} scenario signal`,
+      detail: `${scenario.asset}: ${scenario.evidence} Switch to the Threat Lab to investigate and contain this fictional event.`,
+      category: 'range',
+    }))
+  const visibleSocAlerts = [
+    ...SOC_ALERTS,
+    ...(sandbox.cookieRiskObserved ? [{
+      id: 'session-policy',
+      severity: 'MEDIUM',
+      source: 'IDENTITY',
+      title: 'Mock session policy needs review',
+      detail: 'The Red Team fixture check found missing session-cookie protections. No cookie value or live session was accessed.',
+      category: 'range',
+    }] : []),
+    ...activeStrideAlerts,
+    ...(sandbox.redMarkerTriggered ? [{
         id: 'red-marker',
         severity: 'INFO',
         source: 'SENTINEL',
         title: 'Authorized exercise marker observed',
         detail: 'The range rule saw the pre-agreed Red Team marker. Review the synthetic event, confirm detection, and keep the response inside the exercise scope.',
         category: 'range',
-      }]
-    : SOC_ALERTS
+      }] : []),
+  ]
   const selectedAlert = visibleSocAlerts.find((alert) => alert.id === selectedAlertId) || visibleSocAlerts[0]
   const visibleSocLogs = [...SOC_LOGS, ...redSignalLogs].filter((entry) => (
     (logArea === 'ALL' || entry.area === logArea)
@@ -1081,9 +1241,14 @@ function LabWorkspace({ tab, game, onAction, onTerminalCommand }) {
     && sandbox.evidencePreserved
     && sandbox.xssMitigated
     && sandbox.sqlMitigated
+    && sandbox.cookiePolicyApplied
+    && sandbox.cookieRetested
+    && STRIDE_SCENARIOS.every((scenario) => sandbox.strideSimulation?.[scenario.id]?.phase === 'contained')
   const titles = {
     web: ['Live exercise sandbox', 'Use the fictional application and its local tools. Your inputs affect only this simulation.'],
     scan: ['Range Recon Simulator', 'Practice scoped host discovery and service inventory against fictional assets with fixture-only results.'],
+    session: ['Session Security Lab', 'Inspect a synthetic cookie policy and practice safe session hardening without accessing browser cookies or real sessions.'],
+    threats: ['STRIDE Shared Sandbox', 'Red triggers a scripted fixture event; Blue investigates its evidence and contains the effect before the next scenario.'],
     intel: ['Synthetic OSINT Board', 'Connect fictional clues without querying real people or services.'],
     terminal: ['Mock Case Console', 'Use terminal-style commands to investigate a fictional case filesystem and its synthetic logs.'],
     inbox: ['Inbox & Artifact Triage', 'Practice spotting a simulated lure and classifying inert file metadata.'],
@@ -1311,6 +1476,131 @@ function LabWorkspace({ tab, game, onAction, onTerminalCommand }) {
         </div>
       )}
 
+      {tab === 'session' && (
+        <div className="security-lab-grid">
+          <section className="panel session-policy-panel">
+            <div className="section-head"><span className="panel-title">Synthetic identity service</span><span className="panel-code">FIXTURE · ID-17</span></div>
+            <div className="session-visual">
+              <div className="session-orbit"><span>ID</span><i /><i /><i /></div>
+              <div><span className="scan-kicker">SESSION BOUNDARY</span><h3>Northstar rehearsal portal</h3><p>This exercise models cookie policy only. The session identifier is imaginary; the lab never reads browser storage, creates a credential, or sends a request.</p></div>
+            </div>
+            <div className="session-state"><span className={`session-status ${sandbox.cookieRiskObserved ? 'flagged' : sandbox.cookiePolicyApplied ? 'fixed' : ''}`} /><strong>{sandbox.cookiePolicyApplied ? sandbox.cookieRetested ? 'POLICY HARDENED · RETEST PASSED' : 'POLICY UPDATED · RETEST REQUIRED' : sandbox.cookieRiskObserved ? 'SYNTHETIC POLICY FINDING' : 'POLICY REVIEW PENDING'}</strong></div>
+            <div className="cookie-policy" aria-label="Synthetic cookie policy attributes">
+              <div className="cookie-policy-head"><span>ATTRIBUTE</span><span>BEFORE</span><span>CURRENT FIXTURE</span></div>
+              {[
+                ['HttpOnly', 'Missing', sandbox.cookiePolicyApplied ? 'Enabled' : 'Missing'],
+                ['Secure', 'Missing', sandbox.cookiePolicyApplied ? 'Enabled' : 'Missing'],
+                ['SameSite', 'None', sandbox.cookiePolicyApplied ? 'Lax' : 'None'],
+              ].map(([label, before, current]) => <div className="cookie-policy-row" key={label}><strong>{label}</strong><span>{before}</span><span className={sandbox.cookiePolicyApplied ? 'policy-fixed' : 'policy-risk'}>{current}</span></div>)}
+            </div>
+            {game.team === 'red' ? (
+              <>
+                <p className="session-guidance">Red exercise: compare the policy attributes, then record the finding. The check reveals no token or cookie value.</p>
+                <button className="lab-button red-button" type="button" disabled={sandbox.cookiePolicyChecked} onClick={() => {
+                  const riskObserved = !sandbox.cookiePolicyApplied || !sandbox.cookieRetested
+                  onAction('SESSION LAB', riskObserved
+                    ? 'Synthetic session policy check found missing protections or an unverified session rotation. No cookie value or active session was read, copied, or transmitted.'
+                    : 'Synthetic session policy check passed: secure attributes and session rotation were verified. No cookie value or active session was read, copied, or transmitted.',
+                  riskObserved ? 'warning' : 'normal',
+                  { cookiePolicyChecked: true, cookieRiskObserved: riskObserved })
+                }}>{sandbox.cookiePolicyChecked ? sandbox.cookieRiskObserved ? 'POLICY FINDING RECORDED ✓' : 'POLICY CHECK PASSED ✓' : 'Run fixture-only policy check'}</button>
+              </>
+            ) : (
+              <>
+                <p className="session-guidance">Blue exercise: enable protective attributes, rotate the mock session, then verify the updated policy.</p>
+                <div className="session-actions">
+                  <button className="lab-button blue-button" type="button" disabled={sandbox.cookiePolicyApplied} onClick={() => onAction('SESSION DEFENSE', 'Mock cookie policy hardened with HttpOnly, Secure, and SameSite=Lax. A synthetic session rotation is ready for verification; no browser session was changed.', 'normal', { cookiePolicyApplied: true })}>{sandbox.cookiePolicyApplied ? 'Secure attributes applied ✓' : 'Apply secure cookie policy'}</button>
+                  <button className="lab-button blue-button" type="button" disabled={!sandbox.cookiePolicyApplied || sandbox.cookieRetested} onClick={() => onAction('SESSION DEFENSE', 'Mock session rotated and cookie policy retest passed. The previous synthetic session was invalidated in the exercise only.', 'normal', { cookieRetested: true, mockSessionRotated: true })}>{sandbox.cookieRetested ? 'Rotation & retest verified ✓' : 'Rotate mock session and retest'}</button>
+                </div>
+              </>
+            )}
+          </section>
+          <aside className="panel session-brief-panel">
+            <div className="section-head"><span className="panel-title">Defender field notes</span><span className="panel-code">IDENTITY</span></div>
+            <ol className="session-checklist">
+              <li><span>01</span><div><strong>HttpOnly</strong><small>Prevents client-side script access to the cookie.</small></div></li>
+              <li><span>02</span><div><strong>Secure</strong><small>Restricts cookie transmission to secure transport.</small></div></li>
+              <li><span>03</span><div><strong>SameSite</strong><small>Helps limit cross-site cookie sending; choose a policy that fits the app.</small></div></li>
+              <li><span>04</span><div><strong>Rotate sessions</strong><small>Invalidate stale session identifiers after security-sensitive changes.</small></div></li>
+            </ol>
+            <div className="scan-safety-note"><strong>Safe simulation</strong><p>No cookie-stealing code, browser inspection, real session, or network activity is part of this exercise.</p></div>
+          </aside>
+        </div>
+      )}
+
+      {tab === 'threats' && (
+        <div className="threat-lab">
+          <section className="panel threat-brief">
+            <div className="section-head"><span className="panel-title">Northstar archive · live threat exercise</span><span className="panel-code">SHARED FIXTURE · N-07</span></div>
+            <p>Red triggers one scripted change in the fictional environment. Blue inspects its synthetic evidence and contains the effect. Each response unlocks the next scenario; nothing executes or leaves this page.</p>
+            <div className="stride-flow">
+              <span className={game.team === 'red' && !activeStrideScenario && !allStrideScenariosContained ? 'current' : ''}>01 · RED SIMULATES</span><i>→</i>
+              <span className={activeStrideScenario ? 'current' : ''}>02 · BLUE INVESTIGATES</span><i>→</i>
+              <span>{allStrideScenariosContained ? '03 · RANGE SECURED ✓' : '03 · BLUE CONTAINS'}</span>
+            </div>
+            <div className="stride-assets" aria-label="Fictional sandbox service state">
+              {STRIDE_SCENARIOS.map((scenario) => {
+                const phase = strideSimulation[scenario.id]?.phase || 'ready'
+                return (
+                  <div className={`stride-asset ${phase}`} key={scenario.id}>
+                  <i /><strong>{scenario.asset}</strong><span>{phase === 'active' ? scenario.activeStatus : phase === 'contained' ? scenario.containedStatus : 'NOMINAL'}</span>
+                  </div>
+                )
+              })}
+            </div>
+            <div className="stride-meter"><span style={{ width: `${completedStrideCount / STRIDE_SCENARIOS.length * 100}%` }} /></div>
+            <div className="stride-meter-caption"><span>{game.team === 'red' ? 'RED EVENTS CONTAINED BY BLUE' : 'RED EVENTS INVESTIGATED & CONTAINED'}</span><strong>{completedStrideCount} / 6</strong></div>
+            <div className={`stride-live-status ${activeStrideScenario ? 'signal-active' : allStrideScenariosContained ? 'secured' : ''}`} role="status">
+              <strong>{activeStrideScenario ? `${activeStrideScenario.title} · ${activeStrideScenario.asset}` : allStrideScenariosContained ? 'All six fictional effects contained' : 'No active incident signal'}</strong>
+              <span>{activeStrideScenario ? game.team === 'blue' ? 'Review the event evidence below, then apply its matching response.' : 'Switch to Blue Team to investigate and contain this event before running another scenario.' : game.team === 'blue' ? 'Waiting for Red Team to trigger the next scoped scenario.' : 'Choose one scenario below to create a harmless, pre-scripted range event.'}</span>
+            </div>
+          </section>
+          <div className="stride-grid">
+            {STRIDE_SCENARIOS.map((scenario) => {
+              const scenarioState = strideSimulation[scenario.id] || { phase: 'ready', reviewed: false }
+              const active = scenarioState.phase === 'active'
+              const contained = scenarioState.phase === 'contained'
+              const blockedByActiveEvent = Boolean(activeStrideScenario && !active)
+              return (
+                <article className={`panel stride-card ${active ? 'observed' : ''} ${contained ? 'mitigated' : ''}`} key={scenario.id}>
+                  <div className="stride-card-head"><span className="stride-letter">{scenario.letter}</span><div><span className="scan-kicker">{scenario.asset}</span><h3>{scenario.title}</h3></div><span className={`stride-state ${contained ? 'complete' : active ? 'flagged' : ''}`}>{contained ? 'CONTAINED' : active ? 'ACTIVE' : 'READY'}</span></div>
+                  <p className="stride-signal"><strong>Red Team · scripted event</strong>{scenario.signal}</p>
+                  <p className="stride-impact"><strong>Sandbox effect</strong>{scenario.effect}</p>
+                  <div className="stride-control"><strong>Blue Team · {scenario.control}</strong><small>{scenario.guidance}</small></div>
+                  {game.team === 'blue' && active && (
+                    <div className="stride-evidence"><strong>Mock evidence {scenarioState.reviewed ? '· REVIEWED' : '· NEW'}</strong><span>{scenario.evidence}</span></div>
+                  )}
+                  {game.team === 'red' ? (
+                    <button className="lab-button red-button" type="button" disabled={scenarioState.phase !== 'ready' || blockedByActiveEvent} onClick={() => onAction('STRIDE SIM', `Red Team simulated ${scenario.title} on ${scenario.asset}. ${scenario.effect} Sentinel received a synthetic event.`, 'alert', { strideSimulation: { ...strideSimulation, [scenario.id]: { phase: 'active', reviewed: false } } })}>{contained ? 'BLUE CONTAINMENT VERIFIED ✓' : active ? 'AWAITING BLUE RESPONSE' : blockedByActiveEvent ? 'RESOLVE ACTIVE EVENT FIRST' : 'Simulate this scenario'}</button>
+                  ) : (
+                    active ? scenarioState.reviewed ? (
+                      <button className="lab-button blue-button" type="button" onClick={() => onAction('STRIDE RESPONSE', `${scenario.title} contained: ${scenario.result}`, 'alert', { strideSimulation: { ...strideSimulation, [scenario.id]: { ...scenarioState, phase: 'contained' } } })}>Apply control & contain event</button>
+                    ) : (
+                      <button className="lab-button blue-button" type="button" onClick={() => onAction('STRIDE INVESTIGATION', `${scenario.title} evidence reviewed: ${scenario.evidence}`, 'warning', { strideSimulation: { ...strideSimulation, [scenario.id]: { ...scenarioState, reviewed: true } } })}>Inspect mock evidence</button>
+                    ) : (
+                      <button className="lab-button blue-button" type="button" disabled>{contained ? 'CONTAINMENT VERIFIED ✓' : 'AWAITING RED SIGNAL'}</button>
+                    )
+                  )}
+                </article>
+              )
+            })}
+          </div>
+          <section className="panel stride-report">
+            {game.team === 'red' ? (
+              <>
+                <div><span className="scan-kicker">RED TEAM · EXERCISE REPORT</span><strong>{sandbox.redStrideReportSubmitted ? 'Six paired scenarios reported' : allStrideScenariosContained ? 'All Red events were contained by Blue' : `${completedStrideCount} / 6 events contained`}</strong><small>Submit the shared event timeline and paired responses—no exploit payloads or real systems involved.</small></div>
+                <button className="lab-button red-button" type="button" disabled={!allStrideScenariosContained || sandbox.redStrideReportSubmitted} onClick={() => onAction('STRIDE TABLETOP', 'Six scripted Red Team events and their Blue Team investigation and containment outcomes were submitted as a paired exercise report.', 'normal', { redStrideReportSubmitted: true })}>{sandbox.redStrideReportSubmitted ? 'PAIRED REPORT SUBMITTED ✓' : 'Submit paired exercise report'}</button>
+              </>
+            ) : (
+              <>
+                <div><span className="scan-kicker">BLUE TEAM · INCIDENT RESPONSE</span><strong>{allStrideScenariosContained ? 'All scenario effects contained' : activeStrideScenario ? `${activeStrideScenario.title} evidence requires response` : 'Waiting for the next Red event'}</strong><small>Inspect the event evidence before applying the matched control. Each containment updates the shared sandbox.</small></div>
+                <span className={`stride-total ${allStrideScenariosContained ? 'complete' : ''}`}>{completedStrideCount} / 6 CONTAINED</span>
+              </>
+            )}
+          </section>
+        </div>
+      )}
+
       {tab === 'intel' && (
         <div className="intel-grid">
           <section className="panel intel-map">
@@ -1397,7 +1687,7 @@ function LabWorkspace({ tab, game, onAction, onTerminalCommand }) {
         <div className="soc-layout">
           <div className="soc-main">
             <section className="panel soc-alert-panel">
-              <div className="section-head"><span className="panel-title">Live exercise alert queue</span><span className="feed-count">{visibleSocAlerts.length - (sandbox.reviewedAlerts || []).length} OPEN</span></div>
+              <div className="section-head"><span className="panel-title">Live exercise alert queue</span><span className="feed-count">{visibleSocAlerts.filter((alert) => !(sandbox.reviewedAlerts || []).includes(alert.id)).length} OPEN</span></div>
               <div className="soc-alert-list">
                 {visibleSocAlerts.map((alert) => (
                   <button className={`soc-alert ${selectedAlertId === alert.id ? 'selected' : ''}`} type="button" key={alert.id} aria-pressed={selectedAlertId === alert.id} onClick={() => setSelectedAlertId(alert.id)}>
@@ -1411,7 +1701,10 @@ function LabWorkspace({ tab, game, onAction, onTerminalCommand }) {
                 <div><span className={`soc-severity ${selectedAlert.severity.toLowerCase()}`}>{selectedAlert.severity}</span><span className="panel-code">{selectedAlert.source} / CASE N-07</span></div>
                 <strong>{selectedAlert.title}</strong>
                 <p>{selectedAlert.detail}</p>
-                <button className="lab-button blue-button" type="button" disabled={(sandbox.reviewedAlerts || []).includes(selectedAlert.id)} onClick={() => onAction('SOC TRIAGE', `Reviewed ${selectedAlert.title} and opened its related synthetic log trail.`, 'warning', { reviewedAlerts: [...(sandbox.reviewedAlerts || []), selectedAlert.id], logsReviewed: sandbox.logsReviewed || selectedAlert.id === 'auth' })}>{(sandbox.reviewedAlerts || []).includes(selectedAlert.id) ? 'ALERT REVIEWED ✓' : 'Review selected alert & open logs'}</button>
+                <button className="lab-button blue-button" type="button" disabled={(sandbox.reviewedAlerts || []).includes(selectedAlert.id)} onClick={() => {
+                  onAction('SOC TRIAGE', `Reviewed ${selectedAlert.title} and opened its related synthetic log trail.`, 'warning', { reviewedAlerts: [...(sandbox.reviewedAlerts || []), selectedAlert.id], logsReviewed: sandbox.logsReviewed || selectedAlert.id === 'auth' })
+                  if (selectedAlert.id.startsWith('stride-')) onNavigate('threats')
+                }}>{(sandbox.reviewedAlerts || []).includes(selectedAlert.id) ? 'ALERT REVIEWED ✓' : selectedAlert.id.startsWith('stride-') ? 'Open Threat Lab & review' : 'Review selected alert & open logs'}</button>
               </div>
             </section>
 
@@ -1481,7 +1774,7 @@ function LabWorkspace({ tab, game, onAction, onTerminalCommand }) {
                 <span className={`snapshot-state ${sandbox.backupRestored ? 'ready' : ''}`}>{sandbox.backupRestored ? 'RESTORED' : 'AVAILABLE'}</span>
               </div>
               <button className="lab-button blue-button" type="button" disabled={!recoveryReady || sandbox.backupRestored} onClick={() => onAction('BACKUP RECOVERY', 'Clean snapshot NS-0900 restored in the fictional range; integrity and service-health checks passed.', 'normal', { backupRestored: true })}>{sandbox.backupRestored ? 'Recovery verified ✓' : 'Restore clean snapshot'}</button>
-              <p className="recovery-gate">{recoveryReady ? 'Containment and evidence checks passed. Recovery is authorized in this exercise.' : 'Before recovery: block the source, disable the test account, isolate WS-17, preserve evidence, and apply both Web Range fixes.'}</p>
+              <p className="recovery-gate">{recoveryReady ? 'Containment, evidence, web, session, and threat-model checks passed. Recovery is authorized in this exercise.' : 'Before recovery: contain the source, account, and endpoint; preserve evidence; apply web and session fixes; and verify all STRIDE controls.'}</p>
               <button className="lab-button secondary" type="button" disabled={!sandbox.backupRestored || sandbox.incidentClosed} onClick={() => onAction('CASE CLOSURE', 'Recovery verified and case N-07 closed with the synthetic evidence record.', 'normal', { incidentClosed: true })}>{sandbox.incidentClosed ? 'CASE CLOSED ✓' : 'Close recovered incident'}</button>
             </section>
 
