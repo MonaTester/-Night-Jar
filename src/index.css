@@ -1,0 +1,26 @@
+:root {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #e4eef0;
+  background: #080d12;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button { font: inherit; }
+button:focus-visible { outline: 2px solid #70d9ee; outline-offset: 3px; }
+
+#root { min-height: 100vh; }
+
+::selection { color: #081015; background: #83f0bd; }
